@@ -1,0 +1,53 @@
+# Meterline — LLM Cost Optimizer
+
+A free, no-login web app for teams paying for LLM APIs: describe your workload
+and instantly see your current monthly spend at published list prices, cheaper
+suitable models, and the savings available from routing, prompt caching, batch
+processing and committed capacity — with every lever shown separately and no
+double-counting.
+
+Built for the Credex Web Development Intern assignment (Round 1), 23–27 Dec 2026.
+
+## Status
+Day 1 (23 Dec 2026): workload form + cost engine + results UI working locally.
+Deployed URL: _pending — to be added after first deploy._
+Screenshots / demo video: _pending._
+
+## Quick start
+```bash
+npm install
+npm run dev      # local dev server
+npm test         # vitest unit tests (cost engine)
+npm run build    # typecheck + production build
+```
+
+## How it works
+- `src/models.ts` — 18 models across OpenAI, Anthropic, Google, Mistral,
+  DeepSeek and Groq open-weight, prices checked 2026-12-23 on official pages
+  (see `PRICING_SOURCES.md`).
+- `src/engine.ts` — pure, deterministic cost engine. Lever order: downgrade →
+  routing → caching → batch → committed capacity (flat 20%). Each lever acts
+  only on what previous levers left; tests prove contributions sum exactly to
+  total savings.
+- `src/App.tsx` — multi-line workload form (persisted in localStorage) and
+  results with lever chart and per-line recommendations.
+
+## Decisions (trade-offs)
+1. **Static-first, no backend on Day 1** — the calculator must work with the
+   AI/backend off; backend (lead capture, shareable reports) comes later in the
+   week so deployment risk is removed early.
+2. **Peak DeepSeek rates** — conservative; off-peak is half, so real savings
+   may be larger, never overstated.
+3. **Batch discount only on non-cached cost** — Groq states batch does not
+   stack with caching; this avoids double-counting the same tokens.
+4. **Cache-write cost amortised** — a prefix write is paid once, reads repeat;
+   explicit-cache storage fees are documented as not yet modelled rather than
+   guessed.
+5. **Unverifiable prices excluded** — Llama on Groq is enterprise-only with no
+   public price, so GPT-OSS on Groq is the open-weight option instead of
+   inventing a Llama price.
+
+## Docs
+ARCHITECTURE.md · BUILD_LOG.md · PRICING_SOURCES.md · MODEL_TIERS.md ·
+TESTS.md · PROMPTS.md · GTM.md · UNIT_ECONOMICS.md ·
+CUSTOMER_CONVERSATIONS.md · LANDING_COPY.md · METRICS.md · RETRO.md
