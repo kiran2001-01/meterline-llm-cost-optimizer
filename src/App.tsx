@@ -12,6 +12,7 @@ import {
   validateIntakePayload,
 } from './intake';
 import { linesFromLocationHash, reportUrl } from './share';
+import { queueLeadLocally, validateLead } from './lead';
 
 const STORAGE_KEY = 'meterline-workload-v1';
 
@@ -100,6 +101,28 @@ export default function App() {
   const [intakeMsg, setIntakeMsg] = useState<string | null>(null);
   const [inferred, setInferred] = useState<Record<string, string[]>>({});
   const [copied, setCopied] = useState(false);
+  const [lead, setLead] = useState({ email: '', company: '', role: '', spendBand: '100-1000' });
+  const [leadMsg, setLeadMsg] = useState<string | null>(null);
+
+  const submitLead = async () => {
+    const v = validateLead(lead);
+    if (!v.ok) { setLeadMsg(v.errors[0]); return; }
+    const record = { ...v.lead, currentMonthly: Math.round(report.currentMonthly),
+      monthlySavings: Math.round(report.monthlySavings), capturedAt: new Date().toISOString() };
+    let sent = false;
+    try {
+      const res = await fetch('/api/leads', { method: 'POST',
+        headers: { 'content-type': 'application/json' }, body: JSON.stringify(record),
+        signal: AbortSignal.timeout(8000) });
+      sent = res.ok;
+    } catch { /* backend not connected yet */ }
+    if (sent) {
+      setLeadMsg('Saved — we will email your report link shortly.');
+    } else {
+      queueLeadLocally(record);
+      setLeadMsg('Saved on this device only — our email backend is not connected yet, so no email has been sent. Your shareable report link above works right now.');
+    }
+  };
 
   const applyIntake = async () => {
     const text = intakeText.trim().slice(0, MAX_INTAKE_CHARS);
@@ -404,6 +427,49 @@ export default function App() {
             </li>
           ))}
         </ul>
+
+        <section aria-label="Save your report" className="mt-10 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h2 className="text-xl font-bold">
+            {report.monthlySavings > 1000
+              ? 'Lock in these savings with Meterline'
+              : report.monthlySavings < 50
+                ? 'Get price-drop alerts instead'
+                : 'Save this report by email'}
+          </h2>
+          <p className="mt-1 text-sm text-slate-600">
+            Results first, email second — no login needed to see your numbers. We only use this
+            to send your report and, for high savings, offer a Meterline call.
+          </p>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <label className="block text-sm"><span className="text-slate-600">Work email *</span>
+              <input type="email" autoComplete="email" value={lead.email}
+                onChange={(e) => setLead({ ...lead, email: e.target.value })}
+                className="mt-1 w-full rounded-md border border-slate-300 px-2 py-1.5 focus:border-emerald-600 focus:outline-none"
+                placeholder="you@company.com" /></label>
+            <label className="block text-sm"><span className="text-slate-600">Company (optional)</span>
+              <input value={lead.company} maxLength={120}
+                onChange={(e) => setLead({ ...lead, company: e.target.value })}
+                className="mt-1 w-full rounded-md border border-slate-300 px-2 py-1.5 focus:border-emerald-600 focus:outline-none" /></label>
+            <label className="block text-sm"><span className="text-slate-600">Role (optional)</span>
+              <input value={lead.role} maxLength={80}
+                onChange={(e) => setLead({ ...lead, role: e.target.value })}
+                className="mt-1 w-full rounded-md border border-slate-300 px-2 py-1.5 focus:border-emerald-600 focus:outline-none" /></label>
+            <label className="block text-sm"><span className="text-slate-600">Monthly LLM spend</span>
+              <select value={lead.spendBand} onChange={(e) => setLead({ ...lead, spendBand: e.target.value })}
+                className="mt-1 w-full rounded-md border border-slate-300 px-2 py-1.5">
+                <option value="under-100">Under $100/mo</option>
+                <option value="100-1000">$100–$1,000/mo</option>
+                <option value="1000-10000">$1,000–$10,000/mo</option>
+                <option value="over-10000">Over $10,000/mo</option>
+                <option value="not-sure">Not sure</option>
+              </select></label>
+          </div>
+          <button type="button" onClick={submitLead}
+            className="mt-4 rounded-md bg-emerald-700 px-4 py-2 font-medium text-white hover:bg-emerald-800">
+            Email me this report
+          </button>
+          {leadMsg && <p role="status" className="mt-2 text-sm text-emerald-900">{leadMsg}</p>}
+        </section>
 
         <p className="mt-6 text-xs text-slate-500">
           Assumptions: list prices checked 23 Dec 2026 (see PRICING_SOURCES.md in the repo);

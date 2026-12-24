@@ -1,6 +1,6 @@
 # Tests
 
-Run with `npm test` (Vitest). Current suite: 13 tests in 2 files.
+Run with `npm test` (Vitest). Current suite: 15 tests in 3 files.
 
 ## Cost engine — `src/engine.test.ts` (7 tests)
 1. Current monthly cost computed from list prices (hand-checked arithmetic).
@@ -24,3 +24,7 @@ Run with `npm test` (Vitest). Current suite: 13 tests in 2 files.
 12. Unstated fields are marked inferred, not pretended to be known.
 13. Shareable report link round-trips a workload; tampered/empty payloads
     are rejected by the same validator.
+
+## Lead capture — `src/lead.test.ts` (2 tests, Day 2 evening)
+14. Valid lead accepted; email trimmed/lowercased.
+15. Invalid email and unknown spend band rejected with both errors reported.

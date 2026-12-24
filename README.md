@@ -11,9 +11,14 @@ Built for the Credex Web Development Intern assignment (Round 1), 23–27 Dec 20
 ## Status
 Day 1 (23 Dec 2026): workload form + cost engine + results UI.
 Day 2 (24 Dec 2026): plain-English intake (schema-validated, on-device
-fallback until an LLM key is configured), shareable report link, deployed.
+fallback until an LLM key is configured), shareable report link, deployed;
+lead-capture UI (validated, local queue until backend is connected — the UI
+says so, no fake email), GTM / unit-economics / landing-copy / metrics /
+retro docs written.
 Deployed URL: https://kiran2001-01.github.io/meterline-llm-cost-optimizer/
-Screenshots / demo video: _pending._
+Screenshots / demo video: _pending — no browser/screenshot tooling was
+available in the build environment on 24 Dec; capture 3+ screenshots and a
+demo video from the live URL before submission (do not use mock images)._
 
 ## Quick start
 ```bash
@@ -38,6 +43,9 @@ npm run build    # typecheck + production build
   inferred fields are marked for review (see PROMPTS.md).
 - `src/share.ts` — shareable report link encoding the workload in the URL
   hash; decoded through the same validator, no personal data included.
+- `src/lead.ts` — lead-capture validation (email/company/role/spend band);
+  tries planned `POST /api/leads`, otherwise queues in localStorage and the
+  UI states plainly that no email was sent yet.
 
 ## Decisions (trade-offs)
 1. **Static-first, no backend on Day 1** — the calculator must work with the

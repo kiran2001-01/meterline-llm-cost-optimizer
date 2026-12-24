@@ -69,9 +69,22 @@ root). Live: https://kiran2001-01.github.io/meterline-llm-cost-optimizer/
 Moving to Vercel/Netlify is still planned when the serverless intake
 endpoint and lead-capture backend need a host with functions.
 
+## Lead capture (Day 2 evening)
+Results-first email form (email required; company/role optional; spend band)
+with segment-aware heading (>$1,000/mo Meterline call, $50–$1,000 save report,
+<$50 price-drop alerts). Validation in `src/lead.ts` (email shape/length,
+known spend band, field caps). Submit tries planned `POST /api/leads`
+(8s timeout); **no backend is connected yet**, so on failure the lead is
+queued in localStorage on that device only and the UI says exactly that —
+it never claims an email was sent. Planned backend: Supabase/Neon `leads`
+table (email, company, role, spend band, report snapshot, created_at) +
+Resend transactional email linking the shareable report; abuse controls:
+per-IP rate limit (e.g. 5/hour), honeypot field, input length caps already
+in validation, no workload contents stored with identity by default.
+
 ## Planned (Days 3-5, not built yet)
 - Serverless LLM intake endpoint with a real key + rate limit/spend cap.
-- Lead capture + real backend (Supabase/Neon) + transactional email (Resend).
+- Connect lead-capture backend (Supabase/Neon) + transactional email (Resend).
 - Stored shareable report URL per result with dynamically generated OG image.
 - Scaling to 10,000 reports/day: static frontend on CDN, stateless serverless
   functions, reports as rows keyed by slug, OG images cached at the edge;

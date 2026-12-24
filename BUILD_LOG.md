@@ -50,3 +50,17 @@
 - Tomorrow: lead capture + backend/email design or implementation, dynamic
   OG/share polish, Lighthouse check, GTM/unit-economics drafts, follow up
   customer-conversation replies.
+- Evening update (same Day 2, 24 Dec): Sai Kiran asked to complete as much
+  as possible today. Shipped additionally: lead-capture UI after results
+  (segment-aware heading, validated email/company/role/spend band in
+  `src/lead.ts`, tries planned `POST /api/leads`, otherwise localStorage
+  queue with honest "no email sent yet" message); GTM.md (~500 words),
+  UNIT_ECONOMICS.md (~490 words with stated-assumption maths),
+  LANDING_COPY.md, METRICS.md (~340 words), RETRO.md draft (5 questions,
+  150-400 words each, AI use disclosed, to finalise before submission);
+  tests 13 -> 15. Not completable today, by rule or by reality: commits on
+  25/26/27 Dec (five-distinct-days rule), 3 real customer conversations,
+  connected backend/email/dynamic OG (needs accounts/key), screenshots/demo
+  video and Lighthouse (no browser tooling in build environment), and the
+  submission form itself. CUSTOMER_CONVERSATIONS.md remains an honest
+  placeholder.
