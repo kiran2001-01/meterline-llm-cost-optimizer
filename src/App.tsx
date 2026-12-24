@@ -6,6 +6,12 @@ import {
   type TaskType,
   type WorkloadLine,
 } from './engine';
+import {
+  MAX_INTAKE_CHARS,
+  parseWorkloadTextLocally,
+  validateIntakePayload,
+} from './intake';
+import { linesFromLocationHash, reportUrl } from './share';
 
 const STORAGE_KEY = 'meterline-workload-v1';
 
@@ -52,6 +58,8 @@ const initialLines: WorkloadLine[] = [
 ];
 
 function loadLines(): WorkloadLine[] {
+  const shared = linesFromLocationHash();
+  if (shared && shared.length > 0) return shared;
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
@@ -88,6 +96,61 @@ type NumField =
 
 export default function App() {
   const [lines, setLines] = useState<WorkloadLine[]>(loadLines);
+  const [intakeText, setIntakeText] = useState('');
+  const [intakeMsg, setIntakeMsg] = useState<string | null>(null);
+  const [inferred, setInferred] = useState<Record<string, string[]>>({});
+  const [copied, setCopied] = useState(false);
+
+  const applyIntake = async () => {
+    const text = intakeText.trim().slice(0, MAX_INTAKE_CHARS);
+    if (!text) return;
+    setIntakeMsg('Reading your description…');
+    // Planned serverless LLM endpoint (key stays server-side; see PROMPTS.md).
+    // Not configured yet, so this fails fast and we fall back on-device.
+    let payload: unknown = null;
+    let source = 'on-device parser (AI endpoint not configured yet)';
+    try {
+      const res = await fetch('/api/parse-workload', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ text }),
+        signal: AbortSignal.timeout(8000),
+      });
+      if (res.ok) {
+        payload = await res.json();
+        source = 'AI intake';
+      }
+    } catch {
+      /* endpoint unavailable — local fallback below */
+    }
+    if (payload === null) payload = parseWorkloadTextLocally(text);
+    const result = validateIntakePayload(payload);
+    if (!result.ok) {
+      setIntakeMsg(
+        `Couldn't read that reliably (${result.errors[0]}). Please use the manual form below — it always works.`,
+      );
+      return;
+    }
+    setLines(result.lines);
+    setInferred(result.inferred);
+    const inferredCount = Object.values(result.inferred).flat().length;
+    setIntakeMsg(
+      `Filled the form from your description via ${source}. ` +
+        (inferredCount > 0
+          ? `${inferredCount} field(s) were inferred (marked below) — please review and edit before trusting the numbers.`
+          : 'Please review the fields below before trusting the numbers.'),
+    );
+  };
+
+  const copyShareLink = async () => {
+    try {
+      await navigator.clipboard.writeText(reportUrl(lines));
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    } catch {
+      setIntakeMsg(`Share link: ${reportUrl(lines)}`);
+    }
+  };
 
   useEffect(() => {
     try {
@@ -131,6 +194,43 @@ export default function App() {
         </p>
       </header>
 
+      <section aria-label="Describe your workload" className="mt-8 rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+        <label className="block text-sm font-semibold" htmlFor="intake">
+          Describe your workload in plain English
+        </label>
+        <p className="mt-1 text-sm text-slate-600">
+          e.g. “Support chatbot on Claude Opus, 100k requests per month, 2000 input tokens,
+          500 output tokens, 60% repeated prefix, 30% can wait overnight.”
+        </p>
+        <textarea
+          id="intake"
+          value={intakeText}
+          maxLength={MAX_INTAKE_CHARS}
+          onChange={(e) => setIntakeText(e.target.value)}
+          rows={3}
+          className="mt-2 w-full rounded-md border border-slate-300 bg-white px-3 py-2 focus:border-emerald-600 focus:outline-none"
+          placeholder="We use … for …, about … requests per month…"
+        />
+        <div className="mt-2 flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={applyIntake}
+            className="rounded-md bg-emerald-700 px-4 py-2 font-medium text-white hover:bg-emerald-800"
+          >
+            Fill the form for me
+          </button>
+          <span className="text-xs text-slate-500">
+            Extracted fields are schema-validated in code and shown for review; if anything
+            fails, the manual form below still works.
+          </span>
+        </div>
+        {intakeMsg && (
+          <p role="status" className="mt-2 text-sm text-emerald-900">
+            {intakeMsg}
+          </p>
+        )}
+      </section>
+
       <section aria-label="Your workload" className="mt-8 space-y-4">
         {lines.map((line, i) => (
           <fieldset
@@ -138,6 +238,12 @@ export default function App() {
             className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
           >
             <legend className="px-1 font-semibold">Workload line {i + 1}</legend>
+            {inferred[line.id]?.length > 0 && (
+              <p className="mb-2 text-xs font-medium text-amber-800">
+                Inferred (not in your description — please check):{' '}
+                {inferred[line.id].join(', ')}
+              </p>
+            )}
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <label className="col-span-2 block text-sm">
                 <span className="text-slate-600">Current model</span>
@@ -239,6 +345,19 @@ export default function App() {
             won't invent numbers; sign up for price-drop alerts instead (coming soon).
           </p>
         ) : null}
+
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={copyShareLink}
+            className="rounded-md border border-emerald-700 px-4 py-2 font-medium text-emerald-800 hover:bg-emerald-50"
+          >
+            {copied ? 'Link copied ✓' : 'Copy shareable report link'}
+          </button>
+          <span className="text-xs text-slate-500">
+            The link encodes only models, volumes and settings — no email or company data.
+          </span>
+        </div>
 
         <h2 className="mt-8 text-xl font-bold">Where the savings come from</h2>
         <div

@@ -22,3 +22,31 @@
 - Tomorrow: create public GitHub repo + push, deploy first live URL
   (Vercel/Netlify), benchmark sources for MODEL_TIERS, start plain-English
   intake design, and Sai Kiran starts finding 3 people who pay for LLM APIs.
+
+## Day 2 — 2026-12-24
+- Hours: AI-assisted build session (Sai Kiran to confirm/adjust his own hours)
+- Shipped: public GitHub repo pushed (done late 23 Dec IST) and first live
+  deploy to GitHub Pages via a deploy workflow on push to main
+  (https://kiran2001-01.github.io/meterline-llm-cost-optimizer/);
+  plain-English intake UI with JSON schema validation in code
+  (`src/intake.ts`: known model ids/enums, bounded numbers, reject-not-clamp,
+  inferred fields marked for review), 8s-timeout attempt at the planned
+  serverless LLM endpoint with a clearly-labelled deterministic on-device
+  fallback parser and manual-form fallback; shareable report link encoding
+  the workload in the URL hash (validated on decode, no personal data) plus
+  static OG/Twitter tags; MODEL_TIERS cross-checked against LMArena and
+  Artificial Analysis public leaderboards with per-task guidance and honest
+  gaps; PROMPTS.md written; test suite grown 7 -> 13 (3 LLM-output
+  validation, 2 fallback-parser, 1 share-link).
+- Learned: leaderboard scores for the same model differ by index version,
+  effort setting and date (e.g. GPT-6.3 Astra 61 vs 64 across Artificial
+  Analysis versions), so tiers can only be defended as bands with dated
+  sources, not precise equivalences. DeepSeek V4 Pro sits well below
+  Astra/Carbon on LMArena despite being DeepSeek's flagship.
+- Stuck: no LLM API key and no Vercel/Netlify account connected yet, so the
+  live LLM intake endpoint, lead capture and dynamic OG images still need
+  Sai Kiran's account/key decisions; GitHub Pages hosts the static app
+  meanwhile. Customer conversations still need Sai Kiran to send outreach.
+- Tomorrow: lead capture + backend/email design or implementation, dynamic
+  OG/share polish, Lighthouse check, GTM/unit-economics drafts, follow up
+  customer-conversation replies.

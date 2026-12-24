@@ -9,8 +9,10 @@ double-counting.
 Built for the Credex Web Development Intern assignment (Round 1), 23–27 Dec 2026.
 
 ## Status
-Day 1 (23 Dec 2026): workload form + cost engine + results UI working locally.
-Deployed URL: _pending — to be added after first deploy._
+Day 1 (23 Dec 2026): workload form + cost engine + results UI.
+Day 2 (24 Dec 2026): plain-English intake (schema-validated, on-device
+fallback until an LLM key is configured), shareable report link, deployed.
+Deployed URL: https://kiran2001-01.github.io/meterline-llm-cost-optimizer/
 Screenshots / demo video: _pending._
 
 ## Quick start
@@ -31,6 +33,11 @@ npm run build    # typecheck + production build
   total savings.
 - `src/App.tsx` — multi-line workload form (persisted in localStorage) and
   results with lever chart and per-line recommendations.
+- `src/intake.ts` — plain-English intake: JSON schema validation for
+  structured (LLM) output plus a deterministic on-device fallback parser;
+  inferred fields are marked for review (see PROMPTS.md).
+- `src/share.ts` — shareable report link encoding the workload in the URL
+  hash; decoded through the same validator, no personal data included.
 
 ## Decisions (trade-offs)
 1. **Static-first, no backend on Day 1** — the calculator must work with the
