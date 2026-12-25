@@ -64,3 +64,17 @@
   video and Lighthouse (no browser tooling in build environment), and the
   submission form itself. CUSTOMER_CONVERSATIONS.md remains an honest
   placeholder.
+
+## Day 3 — 2026-12-25
+- Shipped: downloadable savings report (`src/report.ts` + "Download report
+  (.md)" button) — totals, lever-by-lever breakdown, per-line
+  recommendations and the shareable link in one portable Markdown file the
+  user can forward to whoever owns the LLM bill. Built only from the
+  computed report, so no email/company data can leak into it; a near-zero
+  saving is stated honestly. Tests 15 -> 17.
+- Why: the share link reproduces the report, but a file is what people
+  actually forward internally; this is the artefact a champion sends their
+  manager.
+- Still pending: commits 26/27 Dec, 3 real customer conversations (Sai
+  Kiran), screenshots/demo video, Lighthouse, connected backend/email/
+  dynamic OG/live LLM endpoint, submission form.

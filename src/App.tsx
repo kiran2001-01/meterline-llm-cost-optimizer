@@ -13,6 +13,7 @@ import {
 } from './intake';
 import { linesFromLocationHash, reportUrl } from './share';
 import { queueLeadLocally, validateLead } from './lead';
+import { buildReportText } from './report';
 
 const STORAGE_KEY = 'meterline-workload-v1';
 
@@ -173,6 +174,18 @@ export default function App() {
     } catch {
       setIntakeMsg(`Share link: ${reportUrl(lines)}`);
     }
+  };
+
+  const downloadReport = () => {
+    const blob = new Blob([buildReportText(report, reportUrl(lines))], {
+      type: 'text/markdown',
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'meterline-llm-cost-report.md';
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   useEffect(() => {
@@ -376,6 +389,13 @@ export default function App() {
             className="rounded-md border border-emerald-700 px-4 py-2 font-medium text-emerald-800 hover:bg-emerald-50"
           >
             {copied ? 'Link copied ✓' : 'Copy shareable report link'}
+          </button>
+          <button
+            type="button"
+            onClick={downloadReport}
+            className="rounded-md border border-slate-300 px-4 py-2 font-medium text-slate-700 hover:bg-slate-50"
+          >
+            Download report (.md)
           </button>
           <span className="text-xs text-slate-500">
             The link encodes only models, volumes and settings — no email or company data.

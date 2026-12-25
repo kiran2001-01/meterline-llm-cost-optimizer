@@ -1,6 +1,6 @@
 # Tests
 
-Run with `npm test` (Vitest). Current suite: 15 tests in 3 files.
+Run with `npm test` (Vitest). Current suite: 17 tests in 4 files.
 
 ## Cost engine — `src/engine.test.ts` (7 tests)
 1. Current monthly cost computed from list prices (hand-checked arithmetic).
@@ -28,3 +28,8 @@ Run with `npm test` (Vitest). Current suite: 15 tests in 3 files.
 ## Lead capture — `src/lead.test.ts` (2 tests, Day 2 evening)
 14. Valid lead accepted; email trimmed/lowercased.
 15. Invalid email and unknown spend band rejected with both errors reported.
+
+## Report export — `src/report.test.ts` (2 tests, Day 3)
+16. Report text includes totals, every lever, per-line recommendation and
+    share link, with no email/company data.
+17. Near-zero saving is stated honestly ("already looks efficient").
