@@ -15,6 +15,9 @@ fallback until an LLM key is configured), shareable report link, deployed;
 lead-capture UI (validated, local queue until backend is connected — the UI
 says so, no fake email), GTM / unit-economics / landing-copy / metrics /
 retro docs written.
+Day 3 (25 Dec 2026): downloadable Markdown savings report.
+Day 4 (26 Dec 2026): usage CSV import (parsed in-browser, nothing uploaded;
+strict row errors, conservative defaults for missing columns) + template.
 Deployed URL: https://kiran2001-01.github.io/meterline-llm-cost-optimizer/
 Screenshots / demo video: _pending — no browser/screenshot tooling was
 available in the build environment on 24 Dec; capture 3+ screenshots and a
@@ -43,6 +46,9 @@ npm run build    # typecheck + production build
   inferred fields are marked for review (see PROMPTS.md).
 - `src/share.ts` — shareable report link encoding the workload in the URL
   hash; decoded through the same validator, no personal data included.
+- `src/csv.ts` — usage CSV import: header aliases, model resolution,
+  quoted-field parsing, whole-import rejection on a bad row, then the same
+  schema validation as intake output.
 - `src/lead.ts` — lead-capture validation (email/company/role/spend band);
   tries planned `POST /api/leads`, otherwise queues in localStorage and the
   UI states plainly that no email was sent yet.

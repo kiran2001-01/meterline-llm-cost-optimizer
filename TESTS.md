@@ -1,6 +1,6 @@
 # Tests
 
-Run with `npm test` (Vitest). Current suite: 17 tests in 4 files.
+Run with `npm test` (Vitest). Current suite: 23 tests in 5 files.
 
 ## Cost engine — `src/engine.test.ts` (7 tests)
 1. Current monthly cost computed from list prices (hand-checked arithmetic).
@@ -33,3 +33,15 @@ Run with `npm test` (Vitest). Current suite: 17 tests in 4 files.
 16. Report text includes totals, every lever, per-line recommendation and
     share link, with no email/company data.
 17. Near-zero saving is stated honestly ("already looks efficient").
+
+## Usage CSV import — `src/csv.test.ts` (6 tests, Day 4)
+18. Template imports: model names and ids resolved, all fields read.
+19. Quoted commas, `100k`/`1.5m` suffixes, `%` signs, CRLF and
+    task/quality synonyms parsed.
+20. Missing optional columns default conservatively (0% caching/batch) and
+    are marked inferred — missing data cannot invent savings.
+21. A bad row rejects the whole import with row-numbered errors (no silent
+    partial import).
+22. Missing required columns, empty file, oversized input and >10 rows
+    rejected.
+23. CSV splitter honours escaped quotes inside quoted fields.

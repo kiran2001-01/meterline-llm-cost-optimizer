@@ -66,15 +66,51 @@
   placeholder.
 
 ## Day 3 — 2026-12-25
+- Hours: AI-assisted build session (Sai Kiran to confirm/adjust his own hours)
 - Shipped: downloadable savings report (`src/report.ts` + "Download report
   (.md)" button) — totals, lever-by-lever breakdown, per-line
   recommendations and the shareable link in one portable Markdown file the
   user can forward to whoever owns the LLM bill. Built only from the
   computed report, so no email/company data can leak into it; a near-zero
-  saving is stated honestly. Tests 15 -> 17.
-- Why: the share link reproduces the report, but a file is what people
+  saving is stated honestly. Tests 15 -> 17. Commit `c226168`, pushed;
+  commit days 23/24/25 locked in.
+- Learned: the share link reproduces the report, but a file is what people
   actually forward internally; this is the artefact a champion sends their
   manager.
-- Still pending: commits 26/27 Dec, 3 real customer conversations (Sai
-  Kiran), screenshots/demo video, Lighthouse, connected backend/email/
-  dynamic OG/live LLM endpoint, submission form.
+- Stuck: same blockers as Day 2 — 3 real customer conversations need Sai
+  Kiran's outreach (Christmas Day replies are slow), and the connected
+  backend/email/dynamic OG/live LLM endpoint still need account/key
+  decisions. No browser/screenshot tooling in the build environment, so
+  screenshots/demo video and Lighthouse still cannot be captured here.
+- Tomorrow: one more genuine improvement for the Day 4 commit, keep pushing
+  customer-conversation outreach, prepare the submission pack.
+
+## Day 4 — 2026-12-26
+- Hours: AI-assisted build session (Sai Kiran to confirm/adjust his own hours)
+- Shipped: usage CSV import (assignment bonus feature) — `src/csv.ts` parses
+  a CSV entirely in the browser (nothing uploaded): quoted fields/CRLF,
+  header aliases, model resolution by id/name/unique fragment, `100k`/`1.5m`/
+  `60%` numbers, task/quality synonyms; required columns model,
+  requests/month, avg input/output tokens; optional task/quality/
+  repeated-prefix %/delayable %. A bad row rejects the whole import with
+  row-numbered errors (no silent partial import), and the result passes
+  through the same schema validator as LLM intake output. Missing optional
+  columns default conservatively (0% caching/batch, so missing data cannot
+  invent savings) and are marked inferred for review. UI: file picker +
+  downloadable template (`meterline-usage-template.csv`). Tests 17 -> 23
+  (6 CSV tests). Also completed the Day 3 build-log entry in the required
+  Day/Hours/Shipped/Learned/Stuck/Tomorrow format.
+- Learned: real usage exports rarely match the form's field names, so header
+  aliases and number suffixes matter more than the parser itself; and the
+  honest-defaults choice (0% instead of the form's 50%/20%) is the
+  difference between "estimate" and "invented savings" when data is absent.
+- Stuck: screenshots/demo video and Lighthouse still need a real browser —
+  none is available in this build environment, so they remain for capture
+  from the live URL before submission (no mock images). Customer
+  conversations still depend on Sai Kiran's outreach replies;
+  CUSTOMER_CONVERSATIONS.md remains an honest placeholder. Connected
+  backend/email/dynamic OG/live LLM endpoint still need account/key
+  decisions.
+- Tomorrow (Day 5, deadline 27 Dec 11:59 PM IST): final commit, write up
+  customer conversations only from real replies, screenshots/demo,
+  Lighthouse, final docs check, submit the Google Form.

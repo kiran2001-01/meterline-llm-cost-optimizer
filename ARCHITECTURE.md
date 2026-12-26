@@ -82,7 +82,17 @@ Resend transactional email linking the shareable report; abuse controls:
 per-IP rate limit (e.g. 5/hour), honeypot field, input length caps already
 in validation, no workload contents stored with identity by default.
 
-## Planned (Days 3-5, not built yet)
+## Usage CSV import (Day 4, bonus feature)
+File picker reads the CSV in the browser only (`src/csv.ts`, max 100k chars,
+max 10 lines) — no upload, so usage data never leaves the device. Strict
+parsing (quoted fields, header aliases, model id/name resolution, scaled
+numbers); any bad row rejects the whole import with row-numbered errors
+rather than silently importing a subset. Missing optional columns default
+conservatively (0% repeated prefix / 0% delayable) and are flagged inferred,
+so absent data cannot manufacture caching/batch savings. Output passes the
+same `validateIntakePayload` schema check as LLM intake.
+
+## Planned (Day 5, not built yet)
 - Serverless LLM intake endpoint with a real key + rate limit/spend cap.
 - Connect lead-capture backend (Supabase/Neon) + transactional email (Resend).
 - Stored shareable report URL per result with dynamically generated OG image.

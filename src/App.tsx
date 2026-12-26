@@ -14,6 +14,7 @@ import {
 import { linesFromLocationHash, reportUrl } from './share';
 import { queueLeadLocally, validateLead } from './lead';
 import { buildReportText } from './report';
+import { CSV_TEMPLATE, MAX_CSV_CHARS, parseUsageCsv } from './csv';
 
 const STORAGE_KEY = 'meterline-workload-v1';
 
@@ -176,6 +177,40 @@ export default function App() {
     }
   };
 
+  const [csvMsg, setCsvMsg] = useState<string | null>(null);
+
+  const importCsv = async (file: File | undefined) => {
+    if (!file) return;
+    if (file.size > MAX_CSV_CHARS) {
+      setCsvMsg('That CSV is too large — please import at most 10 workload lines.');
+      return;
+    }
+    const result = parseUsageCsv(await file.text());
+    if (!result.ok) {
+      setCsvMsg(`Couldn't import that CSV (${result.errors[0]}). Nothing was changed — fix the file or use the form below.`);
+      return;
+    }
+    setLines(result.lines);
+    setInferred(result.inferred);
+    const inferredCount = Object.values(result.inferred).flat().length;
+    setCsvMsg(
+      `Imported ${result.lines.length} workload line(s) from ${file.name} — read on this device only, nothing uploaded.` +
+        (inferredCount > 0
+          ? ` ${inferredCount} missing field(s) defaulted conservatively (marked below) — please review.`
+          : ''),
+    );
+  };
+
+  const downloadCsvTemplate = () => {
+    const blob = new Blob([CSV_TEMPLATE], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'meterline-usage-template.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   const downloadReport = () => {
     const blob = new Blob([buildReportText(report, reportUrl(lines))], {
       type: 'text/markdown',
@@ -263,6 +298,41 @@ export default function App() {
         {intakeMsg && (
           <p role="status" className="mt-2 text-sm text-emerald-900">
             {intakeMsg}
+          </p>
+        )}
+      </section>
+
+      <section aria-label="Import usage CSV" className="mt-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <h2 className="text-sm font-semibold">Or import your usage as CSV</h2>
+        <p className="mt-1 text-sm text-slate-600">
+          One row per workload line: model, requests/month, average input/output tokens
+          (task, quality, repeated-prefix % and delayable % optional). The file is read
+          on this device only — nothing is uploaded.
+        </p>
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <label className="cursor-pointer rounded-md border border-emerald-700 px-4 py-2 font-medium text-emerald-800 hover:bg-emerald-50">
+            Choose CSV file
+            <input
+              type="file"
+              accept=".csv,text/csv"
+              className="sr-only"
+              onChange={(e) => {
+                void importCsv(e.target.files?.[0]);
+                e.target.value = '';
+              }}
+            />
+          </label>
+          <button
+            type="button"
+            onClick={downloadCsvTemplate}
+            className="rounded-md border border-slate-300 px-4 py-2 font-medium text-slate-700 hover:bg-slate-50"
+          >
+            Download CSV template
+          </button>
+        </div>
+        {csvMsg && (
+          <p role="status" className="mt-2 text-sm text-emerald-900">
+            {csvMsg}
           </p>
         )}
       </section>
