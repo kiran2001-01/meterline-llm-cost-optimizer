@@ -1,4 +1,4 @@
-import type { QualityRequirement, TaskType } from './engine';
+import type { QualityRequirement, TaskType, WorkloadLine } from './engine';
 import {
   MAX_INTAKE_LINES,
   validateIntakePayload,
@@ -240,4 +240,30 @@ export function parseUsageCsv(text: string): IntakeResult {
 
   if (errors.length > 0) return { ok: false, errors };
   return validateIntakePayload({ lines });
+}
+
+/**
+ * Day 5: export the current workload back to CSV, in exactly the template
+ * format parseUsageCsv accepts — so a workload built in the form (or from
+ * plain-English intake) can be saved, edited in a spreadsheet, shared with
+ * a teammate, and re-imported later with no field loss. Model ids are
+ * written verbatim (they resolve exactly on re-import); no personal data,
+ * report figures or inferred-field markers are included.
+ */
+export function exportUsageCsv(lines: WorkloadLine[]): string {
+  const header =
+    'model,requests_per_month,avg_input_tokens,avg_output_tokens,task_type,quality,repeated_prefix_pct,delayable_pct';
+  const rows = lines.map((l) =>
+    [
+      l.modelId,
+      l.requestsPerMonth,
+      l.avgInputTokens,
+      l.avgOutputTokens,
+      l.taskType,
+      l.quality,
+      l.repeatedPrefixPct,
+      l.delayablePct,
+    ].join(','),
+  );
+  return [header, ...rows, ''].join('\n');
 }

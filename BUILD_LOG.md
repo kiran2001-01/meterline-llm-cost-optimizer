@@ -114,3 +114,25 @@
 - Tomorrow (Day 5, deadline 27 Dec 11:59 PM IST): final commit, write up
   customer conversations only from real replies, screenshots/demo,
   Lighthouse, final docs check, submit the Google Form.
+
+## Day 5 — 2026-12-27
+- Hours: AI-assisted build session (Sai Kiran to confirm/adjust his own hours)
+- Shipped: workload CSV export (`exportUsageCsv` in `src/csv.ts` + "Export
+  my workload as CSV" button) writing exactly the Day 4 template format, so
+  a workload built in the form or from plain-English intake can be saved,
+  edited in a spreadsheet, shared, and re-imported with no field loss and
+  nothing marked inferred. Tests 23 -> 25 (round-trip equality + export
+  contains workload fields only, no personal/report data). Final docs pass:
+  README Day 5 status, TESTS.md count, RETRO.md brought up to date (CSV
+  import/export shipped; five distinct commit days 23-27 Dec).
+- Learned: import without export traps the user's own data in the page;
+  the round-trip test is what proves the two directions agree, not eyeballing
+  the header row.
+- Stuck: unchanged honest gaps — CUSTOMER_CONVERSATIONS.md still awaits 3
+  real replies from Sai Kiran's outreach (nothing invented); connected
+  backend/email/dynamic OG/live LLM endpoint still need account/key
+  decisions; screenshots/demo video and Lighthouse still need capture from
+  the live URL (no mock images).
+- Tomorrow: submit the Google Form today (27 Dec, deadline 11:59 PM IST)
+  with the live URL and repo; after submission, follow up conversation
+  replies and connect hosting/backend if the assignment progresses.

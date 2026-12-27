@@ -1,6 +1,6 @@
 # Tests
 
-Run with `npm test` (Vitest). Current suite: 23 tests in 5 files.
+Run with `npm test` (Vitest). Current suite: 25 tests in 5 files.
 
 ## Cost engine — `src/engine.test.ts` (7 tests)
 1. Current monthly cost computed from list prices (hand-checked arithmetic).
@@ -45,3 +45,8 @@ Run with `npm test` (Vitest). Current suite: 23 tests in 5 files.
 22. Missing required columns, empty file, oversized input and >10 rows
     rejected.
 23. CSV splitter honours escaped quotes inside quoted fields.
+
+## Usage CSV export — `src/csv.test.ts` (2 tests, Day 5)
+24. Round-trip: exported CSV re-imports to the identical workload with
+    nothing marked inferred.
+25. Export contains workload fields only — no email/company/report data.

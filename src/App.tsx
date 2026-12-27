@@ -14,7 +14,7 @@ import {
 import { linesFromLocationHash, reportUrl } from './share';
 import { queueLeadLocally, validateLead } from './lead';
 import { buildReportText } from './report';
-import { CSV_TEMPLATE, MAX_CSV_CHARS, parseUsageCsv } from './csv';
+import { CSV_TEMPLATE, MAX_CSV_CHARS, exportUsageCsv, parseUsageCsv } from './csv';
 
 const STORAGE_KEY = 'meterline-workload-v1';
 
@@ -211,6 +211,16 @@ export default function App() {
     URL.revokeObjectURL(url);
   };
 
+  const downloadWorkloadCsv = () => {
+    const blob = new Blob([exportUsageCsv(lines)], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'meterline-my-workload.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   const downloadReport = () => {
     const blob = new Blob([buildReportText(report, reportUrl(lines))], {
       type: 'text/markdown',
@@ -329,7 +339,18 @@ export default function App() {
           >
             Download CSV template
           </button>
+          <button
+            type="button"
+            onClick={downloadWorkloadCsv}
+            className="rounded-md border border-slate-300 px-4 py-2 font-medium text-slate-700 hover:bg-slate-50"
+          >
+            Export my workload as CSV
+          </button>
         </div>
+        <p className="mt-2 text-xs text-slate-500">
+          Export saves the workload below in the same format, so you can edit it
+          in a spreadsheet or re-import it later.
+        </p>
         {csvMsg && (
           <p role="status" className="mt-2 text-sm text-emerald-900">
             {csvMsg}

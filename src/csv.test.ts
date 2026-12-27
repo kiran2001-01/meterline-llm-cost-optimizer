@@ -82,3 +82,39 @@ describe('usage CSV import (Day 4)', () => {
     ]);
   });
 });
+
+describe('usage CSV export (Day 5)', () => {
+  it('round-trips: exported CSV re-imports to the same workload, nothing inferred', async () => {
+    const { exportUsageCsv } = await import('./csv');
+    const lines = [
+      {
+        id: 'line-1', modelId: 'claude-opus-5-6', requestsPerMonth: 100_000,
+        avgInputTokens: 2_000, avgOutputTokens: 500, taskType: 'chat' as const,
+        quality: 'good' as const, repeatedPrefixPct: 60, delayablePct: 30,
+      },
+      {
+        id: 'line-2', modelId: 'gpt-6-luna', requestsPerMonth: 5_000,
+        avgInputTokens: 800, avgOutputTokens: 120, taskType: 'classification' as const,
+        quality: 'cheapest' as const, repeatedPrefixPct: 0, delayablePct: 90,
+      },
+    ];
+    const result = parseUsageCsv(exportUsageCsv(lines));
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.lines.map(({ id: _id, ...rest }) => rest)).toEqual(
+      lines.map(({ id: _id, ...rest }) => rest),
+    );
+    expect(Object.values(result.inferred).flat()).toHaveLength(0);
+  });
+
+  it('export contains only workload fields — no personal or report data', async () => {
+    const { exportUsageCsv } = await import('./csv');
+    const csv = exportUsageCsv([{
+      id: 'x', modelId: 'gpt-6-luna', requestsPerMonth: 10, avgInputTokens: 100,
+      avgOutputTokens: 50, taskType: 'rag', quality: 'frontier',
+      repeatedPrefixPct: 10, delayablePct: 0,
+    }]);
+    expect(csv).not.toMatch(/@|email|company|\$/i);
+    expect(csv.trim().split('\n')).toHaveLength(2);
+  });
+});

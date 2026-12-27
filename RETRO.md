@@ -64,9 +64,10 @@ Still missing at this draft: three real customer conversations (outreach
 sent/pending — nothing invented), the connected backend (lead storage,
 transactional email, stored share URLs with dynamic OG images), the live
 LLM intake endpoint with rate limiting and a hard daily spend cap,
-screenshots/demo video, a Lighthouse run, and commits on 25/26/27 Dec to
-satisfy the five-distinct-days rule before submitting the form. Next, in
+screenshots/demo video and a Lighthouse run. (Update 27 Dec: commits now
+span five distinct days, 23-27 Dec, and CSV usage import (Day 4) plus
+workload CSV export with a round-trip test (Day 5) have shipped.) Next, in
 order: follow up conversation replies daily; connect hosting + backend +
 email; wire the LLM endpoint behind the existing validator; capture
 screenshots and a short demo; run Lighthouse and fix what it flags; final
-docs pass and submit early, not at 23:59 on 27 Dec. If time remains after that, the highest-value extras are CSV usage import, a live spot-check of current vs recommended model on a capped budget, and price-change alerts for the under-$50 segment. What I will not do is fill gaps with invented conversations, metrics or screenshots: an honest partial submission beats a complete-looking fabricated one, and the brief says so explicitly.
+docs pass and submit early, not at 23:59 on 27 Dec. If time remains after that, the highest-value extras are a live spot-check of current vs recommended model on a capped budget, and price-change alerts for the under-$50 segment. What I will not do is fill gaps with invented conversations, metrics or screenshots: an honest partial submission beats a complete-looking fabricated one, and the brief says so explicitly.
